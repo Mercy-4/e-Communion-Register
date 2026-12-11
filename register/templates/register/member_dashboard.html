@@ -60,11 +60,11 @@
                     {% csrf_token %}
                     <div class="mb-2">
                         <label class="form-label small">M-Pesa Phone Number</label>
-                        <input type="text" name="phone_number" value="{{ profile.phone_number }}" class="form-control" required>
+                        <input type="text" name="phone_number" placeholder="e.g. 0712345678" class="form-control" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label small">Amount (KES)</label>
-                        <input type="number" name="amount" min="1" value="100" class="form-control" required>
+                        <input type="number" name="amount" min="1" placeholder="Enter amount in KES" class="form-control" required>
                     </div>
                     <button type="submit" class="btn btn-primary w-100">Give via M-Pesa STK Push</button>
                 </form>
