@@ -1,0 +1,19 @@
+# Virtual Environment
+.venv/
+venv/
+env/
+
+# Django & Database
+*.pyc
+__pycache__/
+db.sqlite3
+staticfiles/
+media/
+
+# Ngrok & Environment Secrets
+ngrok.exe
+.env
+
+# PyCharm / IDE Settings
+.idea/
+local_settings.py

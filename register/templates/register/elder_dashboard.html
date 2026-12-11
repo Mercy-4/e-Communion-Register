@@ -1,0 +1,87 @@
+{% extends 'register/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4>District Elder Dashboard — {{ district.name }}</h4>
+    <span class="badge bg-primary fs-6">District Communion Offerings: KES {{ total_district_offering }}</span>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <h5 class="card-title">Communion Check-Ins {% if active_service %}({{ active_service.title }}){% endif %}</h5>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Member Name</th>
+                        <th>Phone</th>
+                        <th>Time Checked In</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rec in district_records %}
+                    <tr>
+                        <td>{{ rec.member.user.get_full_name }}</td>
+                        <td>{{ rec.member.phone_number }}</td>
+                        <td>{{ rec.checked_in_at|date:"d M Y, H:i" }}</td>
+                        <td>
+                            {% if rec.status == 'verified' %}
+                                <span class="badge bg-success">Verified</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if rec.status == 'pending' %}
+                            <form method="post" class="m-0">
+                                {% csrf_token %}
+                                <input type="hidden" name="verify_record_id" value="{{ rec.id }}">
+                                <button type="submit" class="btn btn-sm btn-success">1-Click Verify</button>
+                            </form>
+                            {% else %}
+                                <span class="text-muted small">Signed</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted">No check-ins recorded for this service yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <h5 class="card-title">District Members & Consistency Monitor</h5>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Missed Consecutive Services</th>
+                        <th>Standing</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in district_members %}
+                    <tr>
+                        <td>{{ m.user.get_full_name }}</td>
+                        <td>{{ m.missed_consecutive_count }}</td>
+                        <td>
+                            {% if m.needs_reinstatement_review %}
+                                <span class="badge bg-danger">Needs Follow-Up / Reinstatement Review</span>
+                            {% else %}
+                                <span class="badge bg-success">Active Standing</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

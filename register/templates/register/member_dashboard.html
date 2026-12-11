@@ -1,0 +1,113 @@
+{% extends 'register/base.html' %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h5 class="card-title">Member Profile</h5>
+                <p class="mb-1"><strong>Name:</strong> {{ profile.user.get_full_name }}</p>
+                <p class="mb-1"><strong>District:</strong> {{ profile.district.name }}</p>
+                <p class="mb-3"><strong>Phone:</strong> {{ profile.phone_number }}</p>
+
+                {% if profile.needs_reinstatement_review %}
+                    <div class="alert alert-danger py-2 small mb-0">
+                        <strong>Standing Alert:</strong> Missed over 3 consecutive communions. Please consult your District Elder.
+                    </div>
+                {% else %}
+                    <div class="alert alert-success py-2 small mb-0">
+                        <strong>Standing:</strong> Active Communion Member
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h5 class="card-title">1. Holy Communion Check-In</h5>
+                {% if active_service %}
+                    <p class="text-muted small">{{ active_service.title }} ({{ active_service.service_date }})</p>
+                    {% if already_checked_in %}
+                        <div class="alert alert-info mb-0">
+                            You have signed the register for today's service!
+                        </div>
+                    {% else %}
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label class="form-label small">4-Digit Sunday Service Code</label>
+                                <input type="text" name="service_code" maxlength="4" class="form-control" placeholder="e.g. 4829" required>
+                            </div>
+                            <button type="submit" name="checkin_submit" class="btn btn-success w-100">
+                                Sign Holy Communion Register
+                            </button>
+                        </form>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted">No active Holy Communion service open today.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h5 class="card-title">2. Holy Communion Offering</h5>
+                <p class="text-muted small">Dedicated Holy Communion offering (separate from general Sunday offering).</p>
+                <form method="post" action="{% url 'send_offering' %}">
+                    {% csrf_token %}
+                    <div class="mb-2">
+                        <label class="form-label small">M-Pesa Phone Number</label>
+                        <input type="text" name="phone_number" value="{{ profile.phone_number }}" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small">Amount (KES)</label>
+                        <input type="number" name="amount" min="1" value="100" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Give via M-Pesa STK Push</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title">My Digital Holy Communion Card</h5>
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Service</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Verified By</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rec in records %}
+                            <tr>
+                                <td>{{ rec.service.title }}</td>
+                                <td>{{ rec.service.service_date }}</td>
+                                <td>
+                                    {% if rec.status == 'verified' %}
+                                        <span class="badge bg-success">Verified by Elder</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark">Pending Elder Verification</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ rec.verified_by.get_full_name|default:"—" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted">No communion records yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
