@@ -115,7 +115,7 @@ def elder_dashboard(request):
     if active_service:
         district_records = district_records.filter(service=active_service)
 
-    district_members = MemberProfile.objects.filter(district=district)
+    district_members = MemberProfile.objects.filter(district=district, role='member')
     total_district_offering = CommunionOffering.objects.filter(
         member__district=district, status='paid'
     ).aggregate(total=Sum('amount'))['total'] or 0

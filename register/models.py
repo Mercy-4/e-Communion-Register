@@ -24,14 +24,18 @@ class MemberProfile(models.Model):
     def __str__(self):
         return f"{self.user.get_full_name() or self.user.username} ({self.district})"
 
+    @property
     def missed_consecutive_count(self):
-        services = CommunionService.objects.order_by('-service_date')
+        # Only count closed/completed services held on or after the member joined
+        services = CommunionService.objects.filter(
+            is_active=False,
+            service_date__gte=self.user.date_joined.date()
+        ).order_by('-service_date')
+
         missed = 0
         for service in services:
             attended = CommunionRecord.objects.filter(
-                member=self,
-                service=service,
-                status='verified'
+                member=self, service=service, status='verified'
             ).exists()
             if attended:
                 break
@@ -40,7 +44,7 @@ class MemberProfile(models.Model):
 
     @property
     def needs_reinstatement_review(self):
-        return self.missed_consecutive_count() > 3
+        return self.missed_consecutive_count > 3
 
 
 class CommunionService(models.Model):
