@@ -26,6 +26,8 @@ SECRET_KEY = 'django-insecure-k&tqna7qj_m*@95cg#xq)r!sl3=$_-#pg9r#&di@c$pl1#b(dn
 DEBUG = True
 
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '.ngrok-free.dev']
+CSRF_TRUSTED_ORIGINS = ['https://ngrok-free.dev']
+
 
 
 # Application definition
@@ -118,6 +120,10 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',
+]
+
 
 
 # Email

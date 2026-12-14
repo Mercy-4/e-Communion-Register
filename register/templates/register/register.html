@@ -1,28 +1,39 @@
 {% extends 'register/base.html' %}
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-md-6">
+    <div class="col-lg-8 col-md-10">
         <div class="card shadow-sm border-0">
-            <div class="card-body p-4">
-                <h4 class="card-title text-center mb-3">Member & Elder Registration</h4>
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <span class="badge rounded-pill mb-2 px-3 py-2" style="background-color: #d4af37; color: #002855; font-weight: 700;">
+                        PCEA Digital Parish Portal
+                    </span>
+                    <h4 class="card-title fw-bold mb-1" style="color: #002855;">Member &amp; Elder Registration</h4>
+                    <p class="text-muted small mb-0">Holy Communion Attendance &amp; M-Pesa Offering System</p>
+                </div>
+
                 <form method="post">
                     {% csrf_token %}
-                    {% for field in form %}
-                        <div class="mb-3">
-                            <label class="form-label">{{ field.label }}</label>
-                            {{ field }}
-                            {% if field.help_text %}
-                                <div class="form-text">{{ field.help_text }}</div>
-                            {% endif %}
-                            {% if field.errors %}
-                                <div class="text-danger small">{{ field.errors }}</div>
-                            {% endif %}
-                        </div>
-                    {% endfor %}
-                    <button type="submit" class="btn btn-primary w-100">Create Account</button>
+                    <div class="row g-3">
+                        {% for field in form %}
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.help_text %}
+                                    <div class="form-text small">{{ field.help_text }}</div>
+                                {% endif %}
+                                {% if field.errors %}
+                                    <div class="text-danger small">{{ field.errors }}</div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mt-4">Create Account</button>
                 </form>
+
                 <p class="text-center mt-3 mb-0 small">
-                    Already registered? <a href="{% url 'login' %}">Login here</a>
+                    Already registered? <a href="{% url 'login' %}" class="fw-semibold text-decoration-none" style="color: #004b8d;">Login here</a>
                 </p>
             </div>
         </div>
