@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib.auth.models import User
-from .models import District, MemberProfile
+from .models import District, MemberProfile, AuthorizedElder
+
 
 
 class MemberRegistrationForm(forms.ModelForm):
@@ -42,3 +43,25 @@ class MemberRegistrationForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ['first_name', 'last_name', 'username', 'password']
+
+    def clean(self):
+        cleaned_data = super().clean()
+        role = cleaned_data.get('role')
+        phone = cleaned_data.get('phone_number', '').strip()
+        district = cleaned_data.get('district')
+
+        if role == 'elder':
+            # Normalize by taking the last 9 digits so 07..., +2547..., and 2547... all match
+            phone_suffix = phone[-9:] if len(phone) >= 9 else phone
+            is_authorized = AuthorizedElder.objects.filter(
+                district=district,
+                phone_number__endswith=phone_suffix
+            ).exists()
+
+            if not is_authorized:
+                raise forms.ValidationError(
+                    "Access Denied: Your phone number is not pre-authorized as a District Elder "
+                    "for the selected district. Please register as a Confirmed Member or contact the Parish Admin."
+                )
+
+        return cleaned_data
